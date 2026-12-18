@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d32">
+<title>Ahora toca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+  :root { --verde: #2e7d32; --fondo: #f6f5f2; --texto: #222; --suave: #666; --tarjeta: #fff; --borde: #e2dfd8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #1b1b1a; --texto: #eee; --suave: #aaa; --tarjeta: #262624; --borde: #3a3936; }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; background: var(--fondo); color: var(--texto); padding-bottom: 72px; }
+  header { padding: 16px 16px 4px; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 20px 0 8px; }
+  main { padding: 0 16px; }
+  .sub { color: var(--suave); font-size: .9rem; margin: 4px 0 12px; }
+  .card { background: var(--tarjeta); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .cat { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+  .nombre { font-size: 1.15rem; font-weight: 600; margin: 4px 0; }
+  .meta, .notas { font-size: .85rem; color: var(--suave); }
+  .notas { margin-top: 4px; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: .72rem; margin-left: 6px; background: #ddd; color: #222; vertical-align: middle; }
+  .botones { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { border: 0; border-radius: 8px; padding: 10px 14px; font-size: .95rem; cursor: pointer; background: #e8e6e1; color: #222; }
+  button.principal { background: var(--verde); color: #fff; }
+  button.peligro { background: #c62828; color: #fff; }
+  button.link { background: none; color: var(--suave); padding: 6px 4px; font-size: .8rem; text-decoration: underline; margin-left: auto; }
+  button:disabled { opacity: .5; }
+  label { display: block; font-size: .85rem; margin-top: 8px; color: var(--suave); }
+  input, select, textarea { width: 100%; padding: 8px; font-size: 1rem; margin-top: 2px; border: 1px solid var(--borde); border-radius: 6px; background: var(--tarjeta); color: var(--texto); }
+  input[type=checkbox] { width: auto; }
+  details { background: var(--tarjeta); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--borde); font-size: .9rem; }
+  .fila:last-child { border-bottom: 0; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--tarjeta); border-top: 1px solid var(--borde); padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; background: none; border-radius: 0; padding: 14px 4px; color: var(--suave); }
+  nav button.activo { color: var(--verde); font-weight: 700; }
+  #aviso { position: fixed; left: 16px; right: 16px; bottom: 80px; background: #333; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: .9rem; display: none; }
+  dialog { border: 0; border-radius: 14px; padding: 18px; width: min(92vw, 420px); background: var(--tarjeta); color: var(--texto); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog .botones { flex-direction: column; align-items: stretch; }
+  .vacio { text-align: center; color: var(--suave); padding: 24px 8px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="titulo">Ahora toca</h1>
+    <div id="selector-lista"></div>
+  </header>
+  <main id="vista"></main>
+  <nav>
+    <button data-vista="ahora" class="activo">Ahora toca</button>
+    <button data-vista="gestionar">Gestionar</button>
+    <button data-vista="ajustes">Ajustes</button>
+  </nav>
+  <div id="aviso"></div>
+  <dialog id="dialogo"></dialog>
+  <script src="logica.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
