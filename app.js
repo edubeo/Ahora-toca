@@ -177,14 +177,12 @@
     cont.appendChild(h('h2', { texto: 'Lo que hay en cada categoría' }));
     cont.appendChild(h('p', { clase: 'sub', texto: 'Mirar esto da ganas de elegir. Entra solo a ordenar.' }));
     l.categorias.forEach(function (c) {
-      var pend = L.de(l, c.id, 'pendiente'), term = L.de(l, c.id, 'terminado');
+      var act = L.de(l, c.id, 'activo'), pend = L.de(l, c.id, 'pendiente'), term = L.de(l, c.id, 'terminado');
       var det = h('details', null, h('summary', { texto: c.nombre + ': ' + pend.length + ' pendientes, ' + term.length + ' terminados' }));
-      pend.forEach(function (it) {
+      act.concat(pend).forEach(function (it) {
         det.appendChild(h('div', { clase: 'fila' },
-          h('span', null, it.nombre, it.prioridad != null ? ' (P' + it.prioridad + ')' : '', chipTipo(c, it.tipo)),
-          h('button', { texto: 'Quitar', onclick: function () {
-            if (confirm('¿Quitar «' + it.nombre + '» de la lista?')) hacer(function () { l.items.splice(l.items.indexOf(it), 1); });
-          } })));
+          h('span', null, it.estado === 'activo' ? '▶ ' : '', it.nombre, it.prioridad != null ? ' (P' + it.prioridad + ')' : '', chipTipo(c, it.tipo)),
+          h('button', { texto: 'Editar', onclick: function () { editarItem(l, it); } })));
       });
       cont.appendChild(det);
     });
@@ -239,6 +237,48 @@
             l.items = l.items.filter(function (it) { return it.categoria !== c.id; });
           });
         } })));
+  }
+
+  function editarItem(l, it) {
+    var nombre = h('input', { value: it.nombre });
+    var tipo = h('select');
+    var c = L.cat(l, it.categoria);
+    tipo.appendChild(h('option', { value: '', texto: '(sin tipo)' }));
+    (c ? c.tipos : []).forEach(function (t) { tipo.appendChild(h('option', { value: t, texto: t })); });
+    if (it.tipo && (!c || c.tipos.indexOf(it.tipo) < 0)) tipo.appendChild(h('option', { value: it.tipo, texto: it.tipo }));
+    tipo.value = it.tipo || '';
+    var prioridad = h('input', { type: 'number', min: '1', value: it.prioridad == null ? '' : String(it.prioridad) });
+    var cantidad = h('input', { type: 'number', min: '1', value: it.cantidad == null ? '' : String(it.cantidad) });
+    var hechas = h('input', { type: 'number', min: '0', value: it.hechas == null ? '' : String(it.hechas) });
+    var notas = h('input', { value: it.notas || '' });
+    dialogo(h('div', null,
+      h('h2', { texto: 'Editar' }),
+      h('label', null, 'Nombre', nombre),
+      h('label', null, 'Tipo', tipo),
+      h('label', null, 'Prioridad', prioridad),
+      h('label', null, 'Cantidad', cantidad),
+      h('label', null, 'Hechas', hechas),
+      h('label', null, 'Notas', notas),
+      h('div', { clase: 'botones' },
+        h('button', { clase: 'principal', texto: 'Guardar', onclick: function () {
+          if (!nombre.value.trim()) { aviso('Ponle un nombre.'); return; }
+          cerrarDialogo();
+          hacer(function () {
+            it.nombre = nombre.value.trim();
+            it.tipo = tipo.value;
+            it.prioridad = prioridad.value === '' ? null : Number(prioridad.value);
+            it.cantidad = cantidad.value === '' ? null : Number(cantidad.value);
+            it.hechas = hechas.value === '' ? (it.cantidad == null ? null : 0) : Number(hechas.value);
+            it.notas = notas.value;
+            aviso('Guardado.');
+          });
+        } }),
+        h('button', { clase: 'peligro', texto: 'Quitar de la lista', onclick: function () {
+          if (!confirm('¿Quitar «' + it.nombre + '» de la lista?')) return;
+          cerrarDialogo();
+          hacer(function () { l.items.splice(l.items.indexOf(it), 1); });
+        } }),
+        h('button', { texto: 'Cancelar', onclick: cerrarDialogo }))));
   }
 
   function formNuevo(l) {
@@ -338,8 +378,14 @@
     inp.addEventListener('change', function () {
       var f = inp.files[0]; if (!f) return;
       var lector = new FileReader();
-      lector.onload = function () { fn(String(lector.result), f.name); };
-      lector.readAsText(f, 'utf-8');
+      lector.onload = function () {
+        // Primero se intenta como UTF-8; si el archivo viene de Excel en Windows, como Windows-1252.
+        var texto;
+        try { texto = new TextDecoder('utf-8', { fatal: true }).decode(lector.result); }
+        catch (e) { texto = new TextDecoder('windows-1252').decode(lector.result); }
+        fn(L.repararTexto(texto), f.name);
+      };
+      lector.readAsArrayBuffer(f);
     });
     inp.click();
   }
