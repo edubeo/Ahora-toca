@@ -163,17 +163,6 @@
     var l = lista();
     if (!l) return bienvenida(cont);
 
-    cont.appendChild(h('h2', { texto: 'Categorías' }));
-    l.categorias.forEach(function (c) { cont.appendChild(editorCategoria(l, c)); });
-    cont.appendChild(h('button', { texto: '+ Categoría', onclick: function () {
-      hacer(function () { L.nuevaCategoria(l, { nombre: 'Nueva categoría', activos: 1, modo: 'aleatorio' }); });
-    } }));
-
-    if (l.categorias.length) {
-      cont.appendChild(h('h2', { texto: 'Agregar proyecto' }));
-      cont.appendChild(formNuevo(l));
-    }
-
     cont.appendChild(h('h2', { texto: 'Lo que hay en cada categoría' }));
     cont.appendChild(h('p', { clase: 'sub', texto: 'Mirar esto da ganas de elegir. Entra solo a ordenar.' }));
     l.categorias.forEach(function (c) {
@@ -186,6 +175,13 @@
       });
       cont.appendChild(det);
     });
+
+    cont.appendChild(h('h2', { texto: 'Configurar categorías' }));
+    l.categorias.forEach(function (c) { cont.appendChild(editorCategoria(l, c)); });
+    cont.appendChild(h('button', { texto: '+ Categoría', onclick: function () {
+      hacer(function () { L.nuevaCategoria(l, { nombre: 'Nueva categoría', activos: 1, modo: 'aleatorio' }); });
+    } }));
+
 
     cont.appendChild(h('h2', { texto: 'Listas' }));
     cont.appendChild(h('div', { clase: 'botones' },
@@ -322,6 +318,19 @@
       L.nuevaCategoria(l, { nombre: 'General', activos: 1, modo: 'aleatorio' });
     });
     irA('gestionar');
+  }
+
+  /* ---------- Vista: Agregar ---------- */
+
+  function vistaAgregar(cont) {
+    var l = lista();
+    if (!l) return bienvenida(cont);
+    if (!l.categorias.length) {
+      cont.appendChild(h('div', { clase: 'vacio', texto: 'Primero crea una categoría en Gestionar.' }));
+      return;
+    }
+    cont.appendChild(h('h2', { texto: 'Agregar proyecto a «' + l.nombre + '»' }));
+    cont.appendChild(formNuevo(l));
   }
 
   /* ---------- Vista: Ajustes ---------- */
@@ -496,6 +505,7 @@
     var cont = document.getElementById('vista');
     cont.innerHTML = '';
     if (vistaActual === 'gestionar') vistaGestionar(cont);
+    else if (vistaActual === 'agregar') vistaAgregar(cont);
     else if (vistaActual === 'ajustes') vistaAjustes(cont);
     else vistaAhora(cont);
     document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('activo', b.dataset.vista === vistaActual); });
